@@ -1,0 +1,27 @@
+.page { display:none; }
+.page.active { display:block; }
+
+body.not-authenticated .role-logged-in { display:none; }
+body.authenticated .role-logged-out { display:none; }
+
+.role-admin { display:none; }
+body.is-admin .role-admin { display:block; }
+
+#All{
+  font-family: 'Times New Roman', Times, serif;
+  text-align: center;
+}
+
+#registerForm{
+  max-width: 800px;
+ padding-left: 500px;
+}
+
+#regBtn{
+  padding-top: 10px;
+}
+
+#loginForm{
+  max-width: 800px;
+  padding-left: 500px;
+ }

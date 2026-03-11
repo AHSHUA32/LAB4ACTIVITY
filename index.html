@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full-Stack App</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="not-authenticated" id="All">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<div class="container">
+<a class="navbar-brand" href="#/">Full-Stack App</a>
+
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+<span class="navbar-toggler-icon"></span>
+</button>
+
+<div class="collapse navbar-collapse" id="navMenu">
+<ul class="navbar-nav ms-auto">
+
+<li class="nav-item">
+<a class="nav-link" href="#/">Home</a>
+</li>
+
+<li class="nav-item role-logged-out">
+<a class="nav-link" href="#/login">Login</a>
+</li>
+
+<li class="nav-item role-logged-out">
+<a class="nav-link" href="#/register">Register</a>
+</li>
+
+<li class="nav-item dropdown role-logged-in">
+<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" id="navUser"></a>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><a class="dropdown-item" href="#/profile">Profile</a></li>
+<li><a class="dropdown-item text-danger" href="#" id="logoutBtn">Logout</a></li>
+</ul>
+</li>
+
+<!-- ADMIN DROPDOWN -->
+<li class="nav-item dropdown role-admin">
+<a class="nav-link dropdown-toggle text-warning" data-bs-toggle="dropdown">
+Admin
+</a>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><a class="dropdown-item" href="#/accounts">Accounts</a></li>
+<li><a class="dropdown-item" href="#/departments">Departments</a></li>
+<li><a class="dropdown-item" href="#/employees">Employees</a></li>
+</ul>
+</li>
+
+</ul>
+</div>
+</div>
+</nav>
+
+<main class="container mt-4">
+
+<!-- HOME -->
+<section id="home-page" class="page active">
+<div class="p-5 bg-light rounded">
+<h1>Welcome to Full-Stack App</h1>
+<p class="lead">
+A static prototype before backend integration. Simulates:
+</p>
+
+<ul>
+<li>Email registration + fake verification</li>
+<li>Login with JWT-like token simulation</li>
+<li>Role-based UI (Admin/User)</li>
+<li>CRUD for Employees, Departments, Accounts</li>
+</ul>
+
+<div class="alert alert-info">
+<strong>⚠ Note:</strong> All data is stored in <code>localStorage</code>.
+</div>
+
+<a href="#/register" class="btn btn-primary">
+Get Started →
+</a>
+</div>
+</section>
+
+<!-- REGISTER -->
+<section id="register-page" class="page">
+<h3>Register</h3>
+<form id="registerForm">
+<input id="regFirst" class="form-control " placeholder="First Name" required>
+<input id="regLast" class="form-control " placeholder="Last Name" required>
+<input id="regEmail" type="email" class="form-control " placeholder="Email" required>
+<input id="regPassword" type="password" class="form-control " placeholder="Password (min 6)" required>
+<button class="btn btn-success" id="regBtn">Register</button>
+<p class="text-danger mt-2" id="registerError"></p>
+</form>
+</section>
+
+<!-- VERIFY -->
+<section id="verify-page" class="page">
+<h3>Verify Your Email</h3>
+<div class="alert alert-success" id="verifyMessage"></div>
+<button class="btn btn-primary" id="simulateVerifyBtn">
+Simulate Email Verification
+</button>
+</section>
+
+<!-- LOGIN -->
+<section id="login-page" class="page">
+<h3>Login</h3>
+<form id="loginForm">
+<input id="loginEmail" type="email" class="form-control mb-2" placeholder="Email" required>
+<input id="loginPassword" type="password" class="form-control mb-2" placeholder="Password" required>
+<button class="btn btn-primary">Login</button>
+<p class="text-danger mt-2" id="loginError"></p>
+</form>
+</section>
+
+<!-- PROFILE -->
+<section id="profile-page" class="page">
+<h3>Profile</h3>
+<div id="profileContent"></div>
+</section>
+
+<!-- ACCOUNTS PAGE -->
+<section id="accounts-page" class="page">
+<h3>Accounts</h3>
+<div id="accountsTable"></div>
+</section>
+
+<!-- DEPARTMENTS PAGE -->
+<section id="departments-page" class="page">
+<h3>Departments</h3>
+<div id="departmentsTable"></div>
+</section>
+
+<!-- EMPLOYEES PAGE -->
+<section id="employees-page" class="page">
+<h3>Employees</h3>
+<div id="employeesTable"></div>
+</section>
+
+</main>
+
+<script src="script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
