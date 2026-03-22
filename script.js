@@ -1,6 +1,11 @@
 const STORAGE_KEY = "FULLSTACK_V6";
 let currentUser = null;
 let db = { accounts: [], departments: [], employees: [] };
+const navUser = document.getElementById('navUser');
+function getAuthHeader() {
+  const token = sessionStorage.getItem('authToken');
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
+}
 
 /* ================= STORAGE ================= */
 
@@ -42,7 +47,7 @@ function setAuth(auth, user = null) {
 
   if (auth) {
     document.body.className = "authenticated";
-    navUser.innerText = user.email;
+    navUser.innerText = user.username || user.email; // 👈 backend sends username
     if (user.role === "admin") {
       document.body.classList.add("is-admin");
     }
@@ -123,31 +128,45 @@ simulateVerifyBtn.onclick = () => {
 
 /* ================= LOGIN ================= */
 
-loginForm.onsubmit = e => {
+loginForm.onsubmit = async (e) => {
   e.preventDefault();
 
-  let user = db.accounts.find(a =>
-    a.email === loginEmail.value &&
-    a.password === loginPassword.value &&
-    a.verified
-  );
+  const username = loginEmail.value;     // still using your existing input fields
+  const password = loginPassword.value;
 
-  if (user) {
-    localStorage.setItem("auth", user.email);
-    setAuth(true, user);
-    loginForm.reset(); // CLEAR FORM AFTER LOGIN
-    navigate("#/profile");
-  } else {
-    loginError.innerText = "Invalid credentials or not verified.";
+  try {
+    const response = await fetch('http://localhost:3000/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      // Save JWT token for future protected requests
+      sessionStorage.setItem('authToken', data.token);
+
+      // Pass the user object (has username + role) to your existing function
+      setAuth(true, data.user);
+
+      loginForm.reset();
+      navigate('#/profile');
+    } else {
+      loginError.innerText = data.error || 'Invalid credentials.';
+    }
+
+  } catch (err) {
+    loginError.innerText = 'Network error — is your backend running?';
   }
 };
 
 /* ================= LOGOUT ================= */
 
 logoutBtn.onclick = () => {
-  localStorage.removeItem("auth");
+  sessionStorage.removeItem('authToken'); // 👈 changed from localStorage
   setAuth(false);
-  loginForm.reset(); // CLEAR LOGIN FORM
+  loginForm.reset();
   navigate("#/");
 };
 
@@ -166,7 +185,7 @@ function renderProfile() {
   } else {
     profileContent.innerHTML = `
       <h4>User Dashboard</h4>
-      <p>Welcome ${currentUser.firstName}!</p>
+      <p>Welcome ${currentUser.username}!</p> <!-- 👈 changed from firstName -->
       <p>Your role: User</p>`;
   }
 }
@@ -319,12 +338,27 @@ function deleteEmp(index) {
 
 function init() {
   load();
-  let token = localStorage.getItem("auth");
+  const token = sessionStorage.getItem('authToken');
+
   if (token) {
-    let user = db.accounts.find(a => a.email === token);
-    if (user) setAuth(true, user);
+    fetch('http://localhost:3000/api/profile', {
+      headers: getAuthHeader()
+    })
+    .then(res => {
+      if (res.ok) return res.json();
+      // Token expired or invalid — clear it
+      sessionStorage.removeItem('authToken');
+      return null;
+    })
+    .then(data => {
+      if (data && data.user) setAuth(true, data.user);
+      route();
+    })
+    .catch(() => route());
+  } else {
+    route();
   }
-  route();
 }
 
 init();
+
